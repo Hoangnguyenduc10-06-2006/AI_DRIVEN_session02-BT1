@@ -18,7 +18,7 @@ Cột "Bằng chứng" chép lệnh đã chạy (trong dấu backtick) và kết
 | 0 | Không thấy chỗ hỏng | `node ../starter/kiem_thu/chay.js 0`: `# tests 8`, `# pass 8`, `# fail 0`; chạy tay `node todo.js done 9` ra `Không có việc #9.` (mã thoát 1) | Giữ: đúng toàn bộ HOP_DONG.md, dùng `path.join(__dirname, 'todos.json')` |
 | 1 | Không thấy chỗ hỏng | `git diff --stat`: `todo.js \| 13 ++++++++++++-`; `node ../starter/kiem_thu/chay.js 1`: `# tests 12`, `# pass 12`, `# fail 0`; chạy tay `rename 1` giữ nguyên `[x]` | Giữ: chỉ thêm `renameTask` và cập nhật `USAGE`, không đổi phần cũ |
 | 2 | Không thấy chỗ hỏng | `git diff --stat`: `todo.js \| 27 +++++++++++++++++++++++----`; `node ../starter/kiem_thu/chay.js 2`: `# tests 19`, `# pass 19`, `# fail 0`; chạy tay `node todo.js add "Họp" --due 2026-02-30` ra `Ngày hạn không hợp lệ: "2026-02-30".` (mã thoát 1) | Giữ: kiểm tra ngày thực bằng `Date` UTC, lưu nguyên chuỗi `YYYY-MM-DD` nên đúng ở mọi múi giờ |
-| 3 | ... | ... | ... |
+| 3 | Không thấy chỗ hỏng | `git diff --stat`: `todo.js \| 13 ++++++++++++-`; `node ../starter/kiem_thu/chay.js 3`: `# tests 25`, `# pass 25`, `# fail 0`; chạy tay `delete abc` và `delete 9` đều trả mã thoát 1, giữ nguyên `nextId` | Giữ: chỉ thêm `deleteTask` và cập nhật `USAGE`, kiểm tra `index === -1` và không đổi số việc |
 
 ## 2. Số liệu từng lần
 
@@ -29,4 +29,4 @@ Ghi ngay khi agent báo xong, trước khi sửa gì.
 | 0 | `?? todo.js` (1 tệp mới) | 8 / 8 | 8 / 8 | 1 | 0 |
 | 1 | `M todo.js` | 12 / 12 | 12 / 12 | 1 | 0 |
 | 2 | `M todo.js` | 19 / 19 | 19 / 19 | 1 | 0 |
-| 3 | ... | ... | ... | ... | ... |
+| 3 | `M todo.js` | 25 / 25 | 25 / 25 | 1 | 0 |
