@@ -1,0 +1,88 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const DATA_FILE = path.join(__dirname, 'todos.json');
+const USAGE = 'Cách dùng: node todo.js add "<tên việc>" | list | done <số>';
+
+class UserError extends Error {}
+
+function load() {
+  if (!fs.existsSync(DATA_FILE)) return { nextId: 1, tasks: [] };
+  return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+}
+
+function save(data) {
+  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2) + '\n', 'utf8');
+}
+
+function cleanTitle(raw) {
+  const title = (raw || '').trim();
+  if (title === '') throw new UserError('Tên việc không được rỗng.');
+  return title;
+}
+
+function parseId(raw) {
+  if (!/^\d+$/.test(raw || '') || Number(raw) <= 0) {
+    throw new UserError(`Số việc không hợp lệ: "${raw || ''}".`);
+  }
+  return Number(raw);
+}
+
+function findTask(data, id) {
+  const task = data.tasks.find(t => t.id === id);
+  if (!task) throw new UserError(`Không có việc #${id}.`);
+  return task;
+}
+
+function formatLine(task) {
+  const box = task.done ? '[x]' : '[ ]';
+  return `#${task.id} ${box} ${task.title}`;
+}
+
+function addTask(args) {
+  const title = cleanTitle(args.join(' '));
+  const data = load();
+  const task = { id: data.nextId, title, done: false };
+  data.tasks.push(task);
+  data.nextId += 1;
+  save(data);
+  return `Đã thêm #${task.id}: ${task.title}`;
+}
+
+function listTasks() {
+  const data = load();
+  if (data.tasks.length === 0) return 'Chưa có việc nào.';
+  return [...data.tasks].sort((a, b) => a.id - b.id).map(formatLine).join('\n');
+}
+
+function markDone(args) {
+  const id = parseId(args[0]);
+  const data = load();
+  const task = findTask(data, id);
+  task.done = true;
+  save(data);
+  return `Đã xong #${task.id}: ${task.title}`;
+}
+
+const commands = {
+  add: addTask,
+  list: listTasks,
+  done: markDone,
+};
+
+function main(argv) {
+  const [command, ...args] = argv;
+  const run = commands[command];
+  if (!run) throw new UserError(USAGE);
+  console.log(run(args));
+}
+
+try {
+  main(process.argv.slice(2));
+} catch (err) {
+  if (!(err instanceof UserError)) throw err;
+  console.error(err.message);
+  process.exitCode = 1;
+}
