@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const DATA_FILE = path.join(__dirname, 'todos.json');
-const USAGE = 'Cách dùng: node todo.js add "<tên việc>" | list | done <số> | rename <số> "<tên mới>"';
+const USAGE = 'Cách dùng: node todo.js add "<tên việc>" [--due YYYY-MM-DD] | list | done <số> | rename <số> "<tên mới>"';
 
 class UserError extends Error {}
 
@@ -30,6 +30,15 @@ function parseId(raw) {
   return Number(raw);
 }
 
+function isRealDate(text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text || '');
+  if (!m) return false;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const dt = new Date(0);
+  dt.setUTCFullYear(y, mo - 1, d);
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+}
+
 function findTask(data, id) {
   const task = data.tasks.find(t => t.id === id);
   if (!task) throw new UserError(`Không có việc #${id}.`);
@@ -38,13 +47,23 @@ function findTask(data, id) {
 
 function formatLine(task) {
   const box = task.done ? '[x]' : '[ ]';
-  return `#${task.id} ${box} ${task.title}`;
+  const due = task.due ? ` (hạn ${task.due})` : '';
+  return `#${task.id} ${box} ${task.title}${due}`;
 }
 
 function addTask(args) {
-  const title = cleanTitle(args.join(' '));
+  const words = [...args];
+  let due = null;
+  const at = words.indexOf('--due');
+  if (at !== -1) {
+    due = words[at + 1];
+    if (due === undefined) throw new UserError('Thiếu ngày sau --due (dạng YYYY-MM-DD).');
+    if (!isRealDate(due)) throw new UserError(`Ngày hạn không hợp lệ: "${due}".`);
+    words.splice(at, 2);
+  }
+  const title = cleanTitle(words.join(' '));
   const data = load();
-  const task = { id: data.nextId, title, done: false };
+  const task = { id: data.nextId, title, done: false, due };
   data.tasks.push(task);
   data.nextId += 1;
   save(data);
